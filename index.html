@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Akar Tumbuhan - Media Pembelajaran IPAS SD</title>
+    <!-- Menggunakan Tailwind CSS untuk tata letak responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan Google Fonts Fredoka & Nunito yang ramah anak -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara edukatif tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <style>
+        /* Pengaturan Font dan Animasi Khusus */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0fdf4; /* Hijau pastel lembut */
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-judul {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi Mengambang untuk Karakter & Awan */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Animasi Air Menyerap pada Akar */
+        @keyframes waterFlow {
+            0% { stroke-dashoffset: 100; opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0.3; }
+        }
+        .water-stream {
+            stroke-dasharray: 10;
+            animation: waterFlow 2s linear infinite;
+        }
+
+        /* Animasi Transisi Halaman */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Efek Tombol 3D Ramah Anak */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* Gaya Kartu Permainan Mencocokkan */
+        .match-card {
+            transition: transform 0.2s, border-color 0.2s, background-color 0.2s;
+            cursor: pointer;
+            user-select: none;
+        }
+        .match-card.selected {
+            border-color: #f59e0b;
+            background-color: #fef3c7;
+            transform: scale(1.03);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+        }
+        .match-card.matched {
+            border-color: #10b981;
+            background-color: #d1fae5;
+            opacity: 0.85;
+            cursor: default;
+            transform: scale(0.98);
+        }
+        .match-card.wrong {
+            border-color: #ef4444;
+            background-color: #fee2e2;
+            animation: shake 0.4s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Notifikasi / Kotak Pesan Kustom (Pengganti alert()) -->
+    <div id="custom-toast" class="fixed top-5 right-5 z-50 hidden max-w-sm bg-white border-l-4 border-emerald-500 rounded-xl shadow-2xl p-4 transition-all duration-300">
+        <div class="flex items-start gap-3">
+            <span id="toast-icon" class="text-2xl">🌟</span>
+            <div>
+                <h4 id="toast-title" class="font-judul font-bold text-slate-800">Informasi</h4>
+                <p id="toast-message" class="text-sm text-slate-600 mt-1">Pesan notifikasi.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navigasi Utama -->
+    <header class="bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <!-- Logo & Judul -->
+            <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('beranda')">
+                <div class="bg-white p-2 rounded-2xl shadow-md text-2xl">🌱</div>
+                <div>
+                    <h1 class="font-judul text-lg sm:text-xl font-bold leading-tight tracking-wide">Petualangan Akar</h1>
+                    <p class="text-xs text-emerald-100 font-semibold">IPAS Kelas 4 SD</p>
+                </div>
+            </div>
+
+            <!-- Menu Navigasi Responsif -->
+            <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn bg-white text-emerald-700 font-bold px-3 py-2 rounded-xl text-xs sm:text-sm shadow-sm hover:bg-amber-300 hover:text-slate-900 transition">
+                    🏠 Beranda
+                </button>
+                <button onclick="navigateTo('materi')" data-nav="materi" class="nav-btn bg-emerald-700/60 text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm hover:bg-amber-300 hover:text-slate-900 transition">
+                    📖 Materi
+                </button>
+                <button onclick="navigateTo('permainan')" data-nav="permainan" class="nav-btn bg-emerald-700/60 text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm hover:bg-amber-300 hover:text-slate-900 transition">
+                    🎮 Permainan
+                </button>
+                <button onclick="navigateTo('kuis')" data-nav="kuis" class="nav-btn bg-emerald-700/60 text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm hover:bg-amber-300 hover:text-slate-900 transition">
+                    📝 Kuis (10 Soal)
+                </button>
+                <button onclick="navigateTo('guru')" data-nav="guru" class="nav-btn bg-amber-400 text-slate-900 font-bold px-3 py-2 rounded-xl text-xs sm:text-sm shadow-sm hover:bg-amber-300 transition">
+                    👩‍🏫 Panduan Guru
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==========================================
+             HALAMAN 1: BERANDA
+             ========================================== -->
+        <section id="page-beranda" class="page-section active">
+            <div class="bg-white rounded-3xl shadow-xl border-4 border-emerald-200 p-6 sm:p-10 text-center relative overflow-hidden">
+                <!-- Dekorasi Latar -->
+                <div class="absolute -top-10 -left-10 w-36 h-36 bg-amber-200 rounded-full opacity-40"></div>
+                <div class="absolute -bottom-10 -right-10 w-44 h-44 bg-emerald-200 rounded-full opacity-40"></div>
+
+                <div class="relative z-10 max-w-3xl mx-auto">
+                    <span class="inline-block bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm mb-4 border border-amber-300">
+                        ✨ Ayo Belajar Sambil Bermain! ✨
+                    </span>
+                    <h2 class="font-judul text-3xl sm:text-5xl font-bold text-emerald-700 mb-4 leading-tight">
+                        Mengenal Jenis-Jenis Akar Tumbuhan
+                    </h2>
+                    <p class="text-slate-600 text-base sm:text-lg mb-8 leading-relaxed">
+                        Halo adik-adik hebat! Tahukah kamu bagaimana tumbuhan minum air dari dalam tanah dan berdiri kokoh saat tertiup angin? Yuk, kita jelajahi rahasia dunia akar bersama!
+                    </p>
+
+                    <!-- Ilustrasi SVG Interaktif Beranda -->
+                    <div class="my-6 flex justify-center">
+                        <div class="bg-sky-50 border-4 border-sky-200 rounded-3xl p-4 sm:p-6 w-full max-w-md shadow-inner animate-float">
+                            <svg viewBox="0 0 300 220" class="w-full h-auto">
+                                <!-- Langit & Matahari -->
+                                <circle cx="250" cy="40" r="22" fill="#FBBF24" />
+                                <!-- Tanah -->
+                                <rect x="10" y="120" width="280" height="90" rx="15" fill="#92400E" />
+                                <rect x="10" y="120" width="280" height="14" rx="5" fill="#16A34A" />
+                                <!-- Batang & Daun -->
+                                <path d="M150 120 L150 55" stroke="#15803D" stroke-width="10" stroke-linecap="round"/>
+                                <ellipse cx="125" cy="70" rx="22" ry="12" transform="rotate(-25 125 70)" fill="#22C55E"/>
+                                <ellipse cx="175" cy="65" rx="22" ry="12" transform="rotate(25 175 65)" fill="#22C55E"/>
+                                <circle cx="150" cy="42" r="24" fill="#4ADE80"/>
+                                <!-- Akar Utama & Cabang -->
+                                <path d="M150 120 L150 195" stroke="#FDE68A" stroke-width="7" stroke-linecap="round"/>
+                                <path d="M150 140 L115 175" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M150 155 L185 185" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M150 170 L125 198" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/>
+                                <!-- Animasi Air Diserap -->
+                                <path d="M110 180 L150 140 L150 60" fill="none" stroke="#38BDF8" stroke-width="3" class="water-stream"/>
+                                <path d="M190 188 L150 155" fill="none" stroke="#38BDF8" stroke-width="3" class="water-stream"/>
+                                <!-- Wajah Lucu pada Pohon -->
+                                <circle cx="143" cy="40" r="2.5" fill="#1E293B"/>
+                                <circle cx="157" cy="40" r="2.5" fill="#1E293B"/>
+                                <path d="M144 47 Q150 53 156 47" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                            </svg>
+                            <p class="text-xs font-bold text-sky-700 mt-2">💧 Lihat garis biru! Akar menyerap air dari tanah ke seluruh tubuh tumbuhan.</p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi Utama -->
+                    <div class="flex flex-wrap justify-center gap-4 mt-6">
+                        <button onclick="navigateTo('materi')" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-judul text-lg px-7 py-4 rounded-2xl flex items-center gap-2">
+                            <span>🚀</span> Mulai Belajar Materi
+                        </button>
+                        <button onclick="navigateTo('permainan')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-judul text-lg px-7 py-4 rounded-2xl flex items-center gap-2">
+                            <span>🎮</span> Main Tebak Akar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             HALAMAN 2: MATERI PEMBELAJARAN & ANIMASI
+             ========================================== -->
+        <section id="page-materi" class="page-section">
+            <div class="bg-white rounded-3xl shadow-xl border-4 border-teal-200 p-6 sm:p-8 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-100 pb-4 mb-6">
+                    <div>
+                        <h2 class="font-judul text-2xl sm:text-3xl font-bold text-teal-700">📖 Materi: Jenis-Jenis Akar</h2>
+                        <p class="text-slate-600 text-sm sm:text-base">Klik setiap jenis akar di bawah ini untuk melihat bentuk dan penjelasannya!</p>
+                    </div>
+                    <!-- Tautan Materi Google Docs (Ketentuan No. 10) -->
+                    <a id="google-docs-link" href="https://docs.google.com/document/d/1ContohMateriAkarIPASSD/edit?usp=sharing" target="_blank" rel="noopener noreferrer" 
+                       class="btn-3d bg-blue-500 hover:bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2">
+                        <span>📄</span> Buka Rangkuman di Google Docs
+                    </a>
+                </div>
+
+                <!-- Pilihan Jenis Akar (Tab Interaktif) -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3 mb-6">
+                    <button onclick="selectRootType('tunggang')" id="tab-tunggang" class="root-tab bg-emerald-500 text-white font-bold p-3 rounded-2xl text-sm shadow transition">
+                        🌳 Akar Tunggang
+                    </button>
+                    <button onclick="selectRootType('serabut')" id="tab-serabut" class="root-tab bg-slate-100 text-slate-700 hover:bg-emerald-100 font-bold p-3 rounded-2xl text-sm transition">
+                        🌾 Akar Serabut
+                    </button>
+                    <button onclick="selectRootType('gantung')" id="tab-gantung" class="root-tab bg-slate-100 text-slate-700 hover:bg-emerald-100 font-bold p-3 rounded-2xl text-sm transition">
+                        🌿 Akar Gantung
+                    </button>
+                    <button onclick="selectRootType('tunjang')" id="tab-tunjang" class="root-tab bg-slate-100 text-slate-700 hover:bg-emerald-100 font-bold p-3 rounded-2xl text-sm transition">
+                        🌴 Akar Tunjang
+                    </button>
+                    <button onclick="selectRootType('napas')" id="tab-napas" class="root-tab bg-slate-100 text-slate-700 hover:bg-emerald-100 font-bold p-3 rounded-2xl text-sm transition col-span-2 sm:col-span-1">
+                        🌊 Akar Napas
+                    </button>
+                </div>
+
+                <!-- Area Tampilan Animasi & Penjelasan Akar -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center bg-emerald-50/70 p-5 sm:p-7 rounded-3xl border-2 border-emerald-200">
+                    <!-- Kotak Gambar SVG Animasi -->
+                    <div class="bg-white rounded-2xl p-4 shadow-md border-2 border-emerald-100 flex flex-col items-center">
+                        <div id="root-svg-container" class="w-full max-w-xs h-60 flex items-center justify-center">
+                            <!-- Diisi otomatis oleh JavaScript -->
+                        </div>
+                        <button onclick="triggerWaterAnimation()" class="mt-3 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow transition flex items-center gap-1">
+                            <span>💧</span> Simulasi Penyerapan Air
+                        </button>
+                    </div>
+
+                    <!-- Penjelasan Ramah Anak -->
+                    <div>
+                        <span id="root-badge" class="inline-block bg-emerald-200 text-emerald-900 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+                            Akar Utama Besar
+                        </span>
+                        <h3 id="root-title" class="font-judul text-2xl sm:text-3xl font-bold text-slate-800 mb-3">
+                            Akar Tunggang
+                        </h3>
+                        <p id="root-desc" class="text-slate-700 text-base leading-relaxed mb-4">
+                            Akar tunggang memiliki satu akar pokok yang besar dan tumbuh lurus ke bawah. Dari akar utama itu, tumbuh cabang-cabang akar yang lebih kecil.
+                        </p>
+                        <div class="bg-white p-4 rounded-2xl border border-emerald-200 mb-4">
+                            <h4 class="font-bold text-emerald-800 text-sm mb-1">✨ Ciri-Ciri Utama:</h4>
+                            <p id="root-traits" class="text-sm text-slate-600">Sangat kuat menopang pohon besar, dimiliki tumbuhan berkeping dua (dikotil).</p>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                            <h4 class="font-bold text-amber-800 text-sm mb-1">🌳 Contoh Tumbuhan:</h4>
+                            <p id="root-examples" class="text-sm text-slate-700 font-semibold">Pohon Mangga, Pohon Jambu, Wortel, Kacang Tanah.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fungsi Umum Akar -->
+                <div class="mt-8">
+                    <h3 class="font-judul text-xl font-bold text-slate-800 mb-4 text-center">🌟 4 Fungsi Hebat Akar Bagi Tumbuhan</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-sky-50 border-2 border-sky-200 p-4 rounded-2xl text-center">
+                            <div class="text-3xl mb-2">💧</div>
+                            <h4 class="font-bold text-sky-900">Menyerap Air</h4>
+                            <p class="text-xs text-slate-600 mt-1">Menghisap air dan zat hara dari dalam tanah.</p>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-amber-200 p-4 rounded-2xl text-center">
+                            <div class="text-3xl mb-2">⚓</div>
+                            <h4 class="font-bold text-amber-900">Menopang Tubuh</h4>
+                            <p class="text-xs text-slate-600 mt-1">Membuat tumbuhan berdiri kokoh tidak mudah tumbang.</p>
+                        </div>
+                        <div class="bg-purple-50 border-2 border-purple-200 p-4 rounded-2xl text-center">
+                            <div class="text-3xl mb-2">🥕</div>
+                            <h4 class="font-bold text-purple-900">Cadangan Makanan</h4>
+                            <p class="text-xs text-slate-600 mt-1">Menyimpan makanan, contohnya pada singkong dan wortel.</p>
+                        </div>
+                        <div class="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl text-center">
+                            <div class="text-3xl mb-2">🌬️</div>
+                            <h4 class="font-bold text-emerald-900">Alat Pernapasan</h4>
+                            <p class="text-xs text-slate-600 mt-1">Membantu bernapas, misalnya pada pohon bakau.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="mt-8 flex justify-between items-center pt-4 border-t border-slate-100">
+                    <button onclick="navigateTo('beranda')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-2.5 rounded-xl text-sm">
+                        ⬅️ Kembali
+                    </button>
+                    <button onclick="navigateTo('permainan')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 rounded-xl text-sm">
+                        Lanjut ke Permainan 🎮 ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             HALAMAN 3: PERMAINAN MENCOCOKKAN JENIS AKAR
+             ========================================== -->
+        <section id="page-permainan" class="page-section">
+            <div class="bg-white rounded-3xl shadow-xl border-4 border-amber-300 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="font-judul text-2xl sm:text-3xl font-bold text-amber-600">🎮 Permainan Mencocokkan Akar</h2>
+                        <p class="text-slate-600 text-sm sm:text-base">Klik <b>Kartu Tumbuhan/Ciri</b> di kiri, lalu klik <b>Pasangan Jenis Akarnya</b> di kanan!</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-100 border-2 border-amber-300 px-4 py-2 rounded-2xl font-bold text-amber-900 text-sm">
+                            Cocok: <span id="match-score" class="text-lg text-emerald-600">0</span> / 5
+                        </div>
+                        <button onclick="initMatchingGame()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-4 py-2 rounded-xl text-sm">
+                            🔄 Acak Ulang
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Papan Permainan 2 Kolom -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-amber-50/60 p-4 sm:p-6 rounded-3xl border-2 border-amber-200">
+                    <!-- Kolom Kiri: Nama Tumbuhan / Petunjuk -->
+                    <div>
+                        <h3 class="font-judul text-lg font-bold text-slate-700 mb-3 text-center bg-white py-2 rounded-xl shadow-sm">
+                            🌿 Tumbuhan & Ciri-Cirinya
+                        </h3>
+                        <div id="match-left-col" class="space-y-3">
+                            <!-- Diisi oleh JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Jenis Akar -->
+                    <div>
+                        <h3 class="font-judul text-lg font-bold text-slate-700 mb-3 text-center bg-white py-2 rounded-xl shadow-sm">
+                            🌱 Jenis Akarnya
+                        </h3>
+                        <div id="match-right-col" class="space-y-3">
+                            <!-- Diisi oleh JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pesan Kemenangan Permainan -->
+                <div id="game-win-banner" class="hidden mt-6 bg-gradient-to-r from-emerald-500 to-teal-500 text-white p-6 rounded-3xl text-center shadow-lg">
+                    <div class="text-4xl mb-2">🏆🎉</div>
+                    <h3 class="font-judul text-2xl font-bold mb-1">Hebat Sekali! Semua Pasangan Benar!</h3>
+                    <p class="text-emerald-100 text-sm mb-4">Kamu sudah sangat paham macam-macam jenis akar tumbuhan. Sekarang ayo uji kemampuanmu di Kuis 10 Soal!</p>
+                    <button onclick="navigateTo('kuis')" class="btn-3d bg-amber-400 text-slate-900 font-bold px-6 py-3 rounded-xl text-sm">
+                        Mulai Kuis Evaluasi 📝 ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             HALAMAN 4: KUIS 10 SOAL & PENILAIAN OTOMATIS
+             ========================================== -->
+        <section id="page-kuis" class="page-section">
+            <div class="bg-white rounded-3xl shadow-xl border-4 border-sky-200 p-6 sm:p-8">
+                <div class="border-b-2 border-slate-100 pb-4 mb-6">
+                    <h2 class="font-judul text-2xl sm:text-3xl font-bold text-sky-700">📝 Kuis Evaluasi Jenis Akar</h2>
+                    <p class="text-slate-600 text-sm sm:text-base">Isi data dirimu terlebih dahulu, lalu jawab 10 soal pilihan ganda dengan teliti!</p>
+                </div>
+
+                <!-- Form Identitas Siswa -->
+                <div id="student-form-box" class="bg-sky-50 border-2 border-sky-200 p-5 rounded-2xl mb-6">
+                    <h3 class="font-bold text-sky-900 mb-3 flex items-center gap-2">
+                        <span>🧑‍🎓</span> Data Diri Siswa
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
+                            <input type="text" id="student-name" placeholder="Contoh: Budi Santoso" class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas *</label>
+                            <input type="text" id="student-class" placeholder="Contoh: 4A" class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Absen *</label>
+                            <input type="number" id="student-absen" placeholder="Contoh: 12" class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-sm font-semibold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar 10 Soal Pilihan Ganda -->
+                <div id="quiz-questions-container" class="space-y-6">
+                    <!-- Diisi oleh JavaScript -->
+                </div>
+
+                <!-- Tombol Kumpulkan Jawaban -->
+                <div id="quiz-submit-area" class="mt-8 text-center">
+                    <button onclick="submitQuiz()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-judul text-lg px-8 py-4 rounded-2xl shadow-lg">
+                        ✅ Selesai & Lihat Nilai Saya!
+                    </button>
+                </div>
+
+                <!-- Kotak Hasil Nilai Siswa (Ketentuan No. 7, 8, 9) -->
+                <div id="quiz-result-box" class="hidden mt-8 bg-gradient-to-br from-emerald-50 to-sky-50 border-4 border-emerald-400 rounded-3xl p-6 sm:p-8 text-center">
+                    <div id="result-emoji" class="text-6xl mb-3">🌟</div>
+                    <h3 class="font-judul text-2xl sm:text-3xl font-bold text-slate-800 mb-1">Hasil Belajar Kamu</h3>
+                    <p id="result-student-info" class="text-slate-600 font-bold text-sm mb-4">Nama Siswa - Kelas</p>
+                    
+                    <div class="inline-block bg-white px-8 py-4 rounded-3xl shadow-md border-2 border-emerald-200 mb-4">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Nilai Akhir</span>
+                        <div id="result-score" class="font-judul text-5xl sm:text-6xl font-extrabold text-emerald-600 my-1">100</div>
+                        <p id="result-detail" class="text-xs font-bold text-slate-600">Benar 10 dari 10 soal</p>
+                    </div>
+
+                    <p id="result-feedback" class="text-slate-700 font-semibold max-w-lg mx-auto mb-6">
+                        Luar biasa! Kamu menguasai materi jenis-jenis akar dengan sangat baik!
+                    </p>
+
+                    <!-- Status Pengiriman ke Google Sheets -->
+                    <div id="sheets-status" class="max-w-md mx-auto bg-white p-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 mb-6">
+                        ⏳ Menyimpan nilai ke rekap guru (Google Sheets)...
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="resetQuiz()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 rounded-xl text-sm">
+                            🔄 Ulangi Kuis
+                        </button>
+                        <button onclick="navigateTo('beranda')" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-3 rounded-xl text-sm">
+                            🏠 Kembali ke Beranda
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             HALAMAN 5: PETUNJUK GURU & INTEGRASI GOOGLE
+             ========================================== -->
+        <section id="page-guru" class="page-section">
+            <div class="bg-white rounded-3xl shadow-xl border-4 border-amber-300 p-6 sm:p-8 space-y-8">
+                <div class="border-b-2 border-slate-100 pb-4">
+                    <h2 class="font-judul text-2xl sm:text-3xl font-bold text-slate-800">👩‍🏫 Petunjuk Penggunaan & Pengaturan Guru</h2>
+                    <p class="text-slate-600 text-sm sm:text-base">Panduan lengkap bagi Bapak/Ibu Guru untuk menggunakan media ini di kelas serta menghubungkannya ke Google Sheets dan Google Docs.</p>
+                </div>
+
+                <!-- 1. Alur Penggunaan di Kelas -->
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5">
+                    <h3 class="font-judul text-xl font-bold text-emerald-800 mb-3">1. Langkah Penggunaan di Kelas</h3>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700">
+                        <li><b>Pendahuluan (Beranda):</b> Buka media ini melalui proyektor kelas atau bagikan tautannya ke HP/Laptop siswa. Ajak siswa mengamati animasi penyerapan air pada akar.</li>
+                        <li><b>Eksplorasi Materi (Halaman Materi):</b> Minta siswa mengeklik kelima tombol jenis akar (Tunggang, Serabut, Gantung, Tunjang, Napas) dan menekan tombol <i>"Simulasi Penyerapan Air"</i>. Siswa juga dapat mengunduh/membaca rangkuman di <b>Google Docs</b>.</li>
+                        <li><b>Latihan Bermain (Halaman Permainan):</b> Arahkan siswa menyelesaikan permainan mencocokkan tumbuhan dengan jenis akarnya sebelum mengerjakan kuis.</li>
+                        <li><b>Evaluasi Mandiri (Halaman Kuis):</b> Siswa mengisi Nama, Kelas, dan Nomor Absen, lalu mengerjakan 10 soal pilihan ganda. Nilai muncul otomatis dan terkirim ke Google Sheets guru.</li>
+                    </ol>
+                </div>
+
+                <!-- 2. Pengaturan Tautan Google Docs & Google Apps Script -->
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5">
+                    <h3 class="font-judul text-xl font-bold text-sky-800 mb-2">2. Pengaturan Tautan Google Docs & Google Sheets</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mb-4">Tempelkan URL Web App dari Google Apps Script dan URL Google Docs materi Anda di bawah ini agar tersimpan otomatis di browser ini:</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">URL Web App Google Apps Script (Untuk Rekap Nilai ke Google Sheets):</label>
+                            <input type="url" id="config-script-url" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">URL Google Docs Materi Pembelajaran:</label>
+                            <input type="url" id="config-docs-url" placeholder="https://docs.google.com/document/d/..." class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-200 text-sm">
+                        </div>
+                        <button onclick="saveTeacherConfig()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+                            💾 Simpan Pengaturan Tautan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Kode Google Apps Script Siap Salin -->
+                <div class="bg-slate-800 text-slate-100 rounded-2xl p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="font-judul text-lg font-bold text-amber-400">3. Kode Google Apps Script (Salin ke Google Sheets)</h3>
+                        <button onclick="copyAppsScript()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs">
+                            📋 Salin Kode Script
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-300 mb-3">
+                        Cara pasang: Buka <b>Google Sheets</b> baru ➔ Klik menu <b>Ekstensi (Extensions)</b> ➔ <b>Apps Script</b> ➔ Hapus semua kode lama, tempel kode di bawah ➔ Klik <b>Terapkan (Deploy)</b> ➔ <b>Deployment baru</b> ➔ Pilih jenis <b>Aplikasi Web</b> ➔ Akses: <b>Siapa saja (Anyone)</b> ➔ Salin URL Web App-nya.
+                    </p>
+                    <pre id="apps-script-code" class="bg-slate-950 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  // Buat header otomatis jika baris pertama masih kosong
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Waktu", "Nama Siswa", "Kelas", "No Absen", "Jawaban Benar", "Nilai Akhir"]);
+  }
+  
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date(),
+    data.nama,
+    data.kelas,
+    data.absen,
+    data.benar + " / 10",
+    data.nilai
+  ]);
+  
+  return ContentService.createTextOutput(JSON.stringify({"status": "sukses"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-emerald-800 text-emerald-100 text-center py-4 px-4 text-xs sm:text-sm mt-auto">
+        <p class="font-bold">Media Pembelajaran Interaktif IPAS SD • Mengenal Jenis-Jenis Akar Tumbuhan</p>
+        <p class="text-emerald-300 text-xs mt-1">Dapat diakses melalui Laptop, Tablet, maupun HP Android/iOS</p>
+    </footer>
+
+    <!-- ==========================================
+         KODE JAVASCRIPT LENGKAP & INTERAKTIF
+         ========================================== -->
+    <script>
+        // ------------------------------------------
+        // 1. EFEK SUARA SEDERHANA MENGGUNAKAN TONE.JS
+        // ------------------------------------------
+        function playSound(type) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth().toDestination();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "16n");
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease("E5", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("G5", "8n"), 100);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("A3", "8n");
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("E5", "16n"), 120);
+                    setTimeout(() => synth.triggerAttackRelease("G5", "16n"), 240);
+                    setTimeout(() => synth.triggerAttackRelease("C6", "4n"), 360);
+                }
+            } catch (err) {
+                console.log("Audio dilewati:", err);
+            }
+        }
+
+        // ------------------------------------------
+        // 2. NOTIFIKASI TOAST KUSTOM (PENGGANTI ALERT)
+        // ------------------------------------------
+        let toastTimeout;
+        function showToast(title, message, icon = "🌟") {
+            const toast = document.getElementById('custom-toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-message').innerText = message;
+            document.getElementById('toast-icon').innerText = icon;
+            
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        // ------------------------------------------
+        // 3. SISTEM NAVIGASI ANTARHALAMAN
+        // ------------------------------------------
+        function navigateTo(pageId) {
+            playSound('click');
+            // Sembunyikan semua halaman
+            document.querySelectorAll('.page-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            // Tampilkan halaman tujuan
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            // Perbarui warna tombol navigasi aktif
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.getAttribute('data-nav') === pageId) {
+                    btn.classList.remove('bg-emerald-700/60', 'text-white', 'bg-amber-400', 'text-slate-900');
+                    btn.classList.add('bg-white', 'text-emerald-700');
+                } else if (btn.getAttribute('data-nav') === 'guru') {
+                    btn.classList.remove('bg-white', 'text-emerald-700');
+                    btn.classList.add('bg-amber-400', 'text-slate-900');
+                } else {
+                    btn.classList.remove('bg-white', 'text-emerald-700');
+                    btn.classList.add('bg-emerald-700/60', 'text-white');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ------------------------------------------
+        // 4. DATA & ANIMASI SVG MATERI JENIS AKAR
+        // ------------------------------------------
+        const rootData = {
+            tunggang: {
+                badge: "Akar Utama Besar & Kokoh",
+                title: "Akar Tunggang",
+                desc: "Akar tunggang memiliki satu akar pokok yang besar dan tumbuh lurus masuk jauh ke dalam tanah. Dari akar utama itu, tumbuh cabang-cabang akar yang lebih kecil.",
+                traits: "Sangat kuat menopang pohon besar, dimiliki tumbuhan berkeping dua (dikotil).",
+                examples: "Pohon Mangga, Pohon Jambu, Pohon Jeruk, Wortel, Kacang Tanah.",
+                svg: `
+                <svg viewBox="0 0 240 200" class="w-full h-full">
+                    <rect x="10" y="90" width="220" height="100" rx="12" fill="#92400E"/>
+                    <rect x="10" y="90" width="220" height="12" rx="4" fill="#16A34A"/>
+                    <path d="M120 90 L120 25" stroke="#15803D" stroke-width="12" stroke-linecap="round"/>
+                    <circle cx="120" cy="25" r="22" fill="#22C55E"/>
+                    <!-- Akar Tunggang Utama -->
+                    <path d="M120 90 L120 180" stroke="#FDE68A" stroke-width="10" stroke-linecap="round"/>
+                    <!-- Cabang Akar -->
+                    <path d="M120 110 L85 135" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M120 125 L155 150" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M120 145 L90 170" stroke="#FDE68A" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M120 155 L145 178" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Aliran Air -->
+                    <path d="M85 135 L120 110 L120 35" fill="none" stroke="#38BDF8" stroke-width="3" class="water-stream"/>
+                    <path d="M155 150 L120 125" fill="none" stroke="#38BDF8" stroke-width="3" class="water-stream"/>
+                </svg>`
+            },
+            serabut: {
+                badge: "Bentuk Seperti Serabut Halus",
+                title: "Akar Serabut",
+                desc: "Akar serabut berbentuk seperti serabut-serabut halus yang tumbuh menyebar dari pangkal batang. Ukuran semua akarnya hampir sama besar dan tidak memiliki akar utama.",
+                traits: "Tumbuh menyebar dekat permukaan tanah, dimiliki tumbuhan berkeping satu (monokotil).",
+                examples: "Padi, Jagung, Pohon Kelapa, Rumput, Bawang Merah, Pohon Pisang.",
+                svg: `
+                <svg viewBox="0 0 240 200" class="w-full h-full">
+                    <rect x="10" y="90" width="220" height="100" rx="12" fill="#92400E"/>
+                    <rect x="10" y="90" width="220" height="12" rx="4" fill="#16A34A"/>
+                    <path d="M120 90 L120 20" stroke="#4ADE80" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M120 55 Q90 35 75 50" fill="none" stroke="#22C55E" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M120 50 Q150 30 165 45" fill="none" stroke="#22C55E" stroke-width="6" stroke-linecap="round"/>
+                    <!-- Banyak Akar Serabut -->
+                    <path d="M120 92 Q90 130 65 165" fill="none" stroke="#FDE68A" stroke-width="3.5"/>
+                    <path d="M120 92 Q105 140 90 175" fill="none" stroke="#FDE68A" stroke-width="3.5"/>
+                    <path d="M120 92 L120 178" fill="none" stroke="#FDE68A" stroke-width="3.5"/>
+                    <path d="M120 92 Q135 140 150 175" fill="none" stroke="#FDE68A" stroke-width="3.5"/>
+                    <path d="M120 92 Q150 130 175 165" fill="none" stroke="#FDE68A" stroke-width="3.5"/>
+                    <!-- Aliran Air -->
+                    <path d="M65 165 Q90 130 120 92 L120 30" fill="none" stroke="#38BDF8" stroke-width="2.5" class="water-stream"/>
+                    <path d="M175 165 Q150 130 120 92" fill="none" stroke="#38BDF8" stroke-width="2.5" class="water-stream"/>
+                </svg>`
+            },
+            gantung: {
+                badge: "Tumbuh Menggantung di Udara",
+                title: "Akar Gantung",
+                desc: "Akar gantung tumbuh dari bagian batang di atas tanah dan menggantung ke arah bawah. Akar ini berguna untuk menyerap uap air dan gas dari udara.",
+                traits: "Menggantung bebas di udara; jika sudah menyentuh tanah akan masuk ke tanah dan ikut menyerap air.",
+                examples: "Pohon Beringin, Tanaman Anggrek.",
+                svg: `
+                <svg viewBox="0 0 240 200" class="w-full h-full">
+                    <rect x="10" y="150" width="220" height="40" rx="10" fill="#92400E"/>
+                    <rect x="10" y="150" width="220" height="10" rx="4" fill="#16A34A"/>
+                    <!-- Batang & Dahan Beringin -->
+                    <path d="M120 150 L120 45" stroke="#78350F" stroke-width="14" stroke-linecap="round"/>
+                    <path d="M50 55 L190 55" stroke="#78350F" stroke-width="10" stroke-linecap="round"/>
+                    <ellipse cx="120" cy="35" rx="85" ry="25" fill="#15803D"/>
+                    <!-- Akar Gantung dari Dahan -->
+                    <path d="M70 55 L70 125" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M90 55 L90 140" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M150 55 L150 130" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M170 55 L170 115" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Aliran Uap Air -->
+                    <path d="M70 125 L70 55" fill="none" stroke="#38BDF8" stroke-width="2.5" class="water-stream"/>
+                    <path d="M150 130 L150 55" fill="none" stroke="#38BDF8" stroke-width="2.5" class="water-stream"/>
+                </svg>`
+            },
+            tunjang: {
+                badge: "Penopang Agar Tidak Tumbang",
+                title: "Akar Tunjang",
+                desc: "Akar tunjang tumbuh dari bagian bawah batang ke segala arah di atas permukaan tanah, seolah-olah menunjang batang agar berdiri tegak dan tidak mudah roboh.",
+                traits: "Bentuknya seperti kaki-kaki penyangga yang kuat menahan terpaan ombak atau angin kencang.",
+                examples: "Pohon Pandan Laut, Pohon Bakau (Mangrove).",
+                svg: `
+                <svg viewBox="0 0 240 200" class="w-full h-full">
+                    <rect x="10" y="140" width="220" height="50" rx="10" fill="#92400E"/>
+                    <rect x="10" y="132" width="220" height="12" rx="4" fill="#38BDF8" opacity="0.6"/>
+                    <!-- Batang Utama -->
+                    <path d="M120 110 L120 35" stroke="#166534" stroke-width="12" stroke-linecap="round"/>
+                    <circle cx="120" cy="30" r="24" fill="#22C55E"/>
+                    <!-- Akar Tunjang Menyebar -->
+                    <path d="M120 95 L70 155" stroke="#B45309" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M120 105 L95 155" stroke="#B45309" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M120 105 L145 155" stroke="#B45309" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M120 95 L170 155" stroke="#B45309" stroke-width="6" stroke-linecap="round"/>
+                    <!-- Aliran Air -->
+                    <path d="M70 155 L120 95 L120 40" fill="none" stroke="#38BDF8" stroke-width="2.5" class="water-stream"/>
+                    <path d="M170 155 L120 95" fill="none" stroke="#38BDF8" stroke-width="2.5" class="water-stream"/>
+                </svg>`
+            },
+            napas: {
+                badge: "Muncul Tegak di Atas Tanah/Air",
+                title: "Akar Napas",
+                desc: "Akar napas tumbuh tegak lurus ke atas sehingga muncul dari permukaan tanah atau air. Akar ini memiliki banyak celah kecil untuk keluar masuknya udara pernapasan.",
+                traits: "Membantu tumbuhan bernapas di daerah berlumpur yang kekurangan oksigen.",
+                examples: "Pohon Bakau (Api-api), Pohon Kayu Api.",
+                svg: `
+                <svg viewBox="0 0 240 200" class="w-full h-full">
+                    <rect x="10" y="135" width="220" height="55" rx="10" fill="#78350F"/>
+                    <rect x="10" y="125" width="220" height="14" rx="4" fill="#0EA5E9" opacity="0.5"/>
+                    <!-- Pohon Utama -->
+                    <path d="M70 135 L70 40" stroke="#15803D" stroke-width="11" stroke-linecap="round"/>
+                    <circle cx="70" cy="35" r="24" fill="#22C55E"/>
+                    <!-- Akar di dalam lumpur & mencuat ke atas -->
+                    <path d="M70 150 L200 150" stroke="#FDE68A" stroke-width="5"/>
+                    <path d="M110 150 L110 105" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M135 150 L135 100" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M160 150 L160 108" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M185 150 L185 102" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/>
+                    <!-- Simulasi Udara Masuk -->
+                    <path d="M110 95 L110 150 L70 150 L70 45" fill="none" stroke="#38BDF8" stroke-width="2.5" class="water-stream"/>
+                    <path d="M160 98 L160 150" fill="none" stroke="#38BDF8" stroke-width="2.5" class="water-stream"/>
+                </svg>`
+            }
+        };
+
+        function selectRootType(type) {
+            playSound('click');
+            const data = rootData[type];
+            if (!data) return;
+
+            // Perbarui gaya tombol tab
+            document.querySelectorAll('.root-tab').forEach(btn => {
+                btn.classList.remove('bg-emerald-500', 'text-white', 'shadow');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const activeBtn = document.getElementById('tab-' + type);
+            activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+            activeBtn.classList.add('bg-emerald-500', 'text-white', 'shadow');
+
+            // Isi konten materi
+            document.getElementById('root-badge').innerText = data.badge;
+            document.getElementById('root-title').innerText = data.title;
+            document.getElementById('root-desc').innerText = data.desc;
+            document.getElementById('root-traits').innerText = data.traits;
+            document.getElementById('root-examples').innerText = data.examples;
+            document.getElementById('root-svg-container').innerHTML = data.svg;
+        }
+
+        function triggerWaterAnimation() {
+            playSound('correct');
+            showToast("Simulasi Aktif!", "Lihat garis biru bergerak naik! Akar sedang menyerap air dan zat hara menuju daun.", "💧");
+        }
+
+        // ------------------------------------------
+        // 5. PERMAINAN MENCOCOKKAN JENIS AKAR
+        // ------------------------------------------
+        const matchPairs = [
+            { id: 1, left: "🌳 Pohon Mangga & Wortel (Akar utama besar)", right: "Akar Tunggang" },
+            { id: 2, left: "🌾 Padi, Jagung & Pohon Kelapa", right: "Akar Serabut" },
+            { id: 3, left: "🌿 Pohon Beringin (Menggantung di udara)", right: "Akar Gantung" },
+            { id: 4, left: "🌴 Pohon Pandan Laut (Penopang batang)", right: "Akar Tunjang" },
+            { id: 5, left: "🌊 Pohon Bakau (Muncul tegak di lumpur)", right: "Akar Napas" }
+        ];
+
+        let selectedLeft = null;
+        let selectedRight = null;
+        let matchedCount = 0;
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function initMatchingGame() {
+            selectedLeft = null;
+            selectedRight = null;
+            matchedCount = 0;
+            document.getElementById('match-score').innerText = "0";
+            document.getElementById('game-win-banner').classList.add('hidden');
+
+            const leftCol = document.getElementById('match-left-col');
+            const rightCol = document.getElementById('match-right-col');
+            leftCol.innerHTML = "";
+            rightCol.innerHTML = "";
+
+            const shuffledLeft = shuffleArray(matchPairs);
+            const shuffledRight = shuffleArray(matchPairs);
+
+            shuffledLeft.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "match-card bg-white border-2 border-slate-200 p-3.5 rounded-2xl font-bold text-sm text-slate-700 shadow-sm";
+                card.innerText = item.left;
+                card.dataset.id = item.id;
+                card.dataset.side = "left";
+                card.onclick = () => handleMatchClick(card);
+                leftCol.appendChild(card);
+            });
+
+            shuffledRight.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "match-card bg-white border-2 border-slate-200 p-3.5 rounded-2xl font-bold text-sm text-emerald-800 text-center shadow-sm";
+                card.innerText = "🌱 " + item.right;
+                card.dataset.id = item.id;
+                card.dataset.side = "right";
+                card.onclick = () => handleMatchClick(card);
+                rightCol.appendChild(card);
+            });
+        }
+
+        function handleMatchClick(card) {
+            if (card.classList.contains('matched')) return;
+            playSound('click');
+
+            const side = card.dataset.side;
+            if (side === "left") {
+                if (selectedLeft) selectedLeft.classList.remove('selected');
+                selectedLeft = card;
+                card.classList.add('selected');
+            } else {
+                if (selectedRight) selectedRight.classList.remove('selected');
+                selectedRight = card;
+                card.classList.add('selected');
+            }
+
+            // Cek kecocokan jika kedua sisi sudah dipilih
+            if (selectedLeft && selectedRight) {
+                if (selectedLeft.dataset.id === selectedRight.dataset.id) {
+                    // Cocok!
+                    playSound('correct');
+                    selectedLeft.classList.remove('selected');
+                    selectedRight.classList.remove('selected');
+                    selectedLeft.classList.add('matched');
+                    selectedRight.classList.add('matched');
+                    
+                    matchedCount++;
+                    document.getElementById('match-score').innerText = matchedCount;
+                    
+                    selectedLeft = null;
+                    selectedRight = null;
+
+                    if (matchedCount === matchPairs.length) {
+                        playSound('win');
+                        document.getElementById('game-win-banner').classList.remove('hidden');
+                        showToast("Luar Biasa!", "Semua pasangan jenis akar berhasil kamu cocokkan!", "🏆");
+                    }
+                } else {
+                    // Salah!
+                    playSound('wrong');
+                    const tempL = selectedLeft;
+                    const tempR = selectedRight;
+                    tempL.classList.add('wrong');
+                    tempR.classList.add('wrong');
+                    selectedLeft = null;
+                    selectedRight = null;
+
+                    setTimeout(() => {
+                        tempL.classList.remove('selected', 'wrong');
+                        tempR.classList.remove('selected', 'wrong');
+                    }, 500);
+                }
+            }
+        }
+
+        // ------------------------------------------
+        // 6. KUIS 10 SOAL PILIHAN GANDA & PENILAIAN
+        // ------------------------------------------
+        const quizQuestions = [
+            {
+                q: "Bagian tumbuhan yang umumnya berada di dalam tanah dan berfungsi menyerap air serta zat hara adalah ....",
+                options: ["Daun", "Bunga", "Akar", "Buah"],
+                answer: 2
+            },
+            {
+                q: "Akar yang memiliki satu akar pokok besar yang tumbuh lurus ke bawah dan memiliki cabang-cabang kecil disebut ....",
+                options: ["Akar serabut", "Akar tunggang", "Akar gantung", "Akar napas"],
+                answer: 1
+            },
+            {
+                q: "Tumbuhan berikut ini yang memiliki jenis akar tunggang adalah ....",
+                options: ["Padi dan jagung", "Pohon mangga dan jambu", "Rumput dan bawang merah", "Pohon kelapa dan pisang"],
+                answer: 1
+            },
+            {
+                q: "Ciri utama dari akar serabut adalah ....",
+                options: [
+                    "Memiliki satu akar utama yang sangat besar",
+                    "Tumbuh menggantung dari dahan pohon",
+                    "Berbentuk seperti serabut halus dari pangkal batang dan ukurannya hampir sama",
+                    "Muncul tegak lurus di atas permukaan lumpur"
+                ],
+                answer: 2
+            },
+            {
+                q: "Tanaman padi, jagung, dan pohon kelapa memiliki jenis akar ....",
+                options: ["Akar serabut", "Akar tunggang", "Akar tunjang", "Akar gantung"],
+                answer: 0
+            },
+            {
+                q: "Pohon beringin memiliki akar yang tumbuh dari bagian batang di atas tanah dan menggantung ke bawah. Akar ini disebut ....",
+                options: ["Akar tunjang", "Akar napas", "Akar serabut", "Akar gantung"],
+                answer: 3
+            },
+            {
+                q: "Fungsi utama akar tunjang pada pohon pandan laut adalah ....",
+                options: [
+                    "Menyimpan cadangan makanan manis",
+                    "Menopang batang agar berdiri kokoh dan tidak mudah roboh",
+                    "Membuat bunga menjadi harum",
+                    "Menyerap cahaya matahari untuk fotosintesis"
+                ],
+                answer: 1
+            },
+            {
+                q: "Pohon bakau hidup di daerah rawa berlumpur yang sedikit oksigen. Oleh karena itu, pohon bakau memiliki akar khusus yang muncul ke permukaan air yang disebut ....",
+                options: ["Akar gantung", "Akar serabut", "Akar napas", "Akar tunggang"],
+                answer: 2
+            },
+            {
+                q: "Selain menyerap air dan menopang tumbuhan, akar pada tanaman singkong dan wortel juga berfungsi sebagai ....",
+                options: ["Alat perkembangbiakan", "Tempat menyimpan cadangan makanan", "Alat penguapan air", "Penarik perhatian serangga"],
+                answer: 1
+            },
+            {
+                q: "Apa yang akan terjadi jika sebuah tumbuhan tidak memiliki akar?",
+                options: [
+                    "Tumbuhan akan tumbuh semakin tinggi",
+                    "Daunnya akan berubah menjadi bunga",
+                    "Tumbuhan mudah tumbang dan mati karena tidak bisa menyerap air dari tanah",
+                    "Tumbuhan dapat berpindah tempat sendiri"
+                ],
+                answer: 2
+            }
+        ];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = "";
+
+            quizQuestions.forEach((item, index) => {
+                const qCard = document.createElement('div');
+                qCard.className = "bg-slate-50 border-2 border-slate-200 rounded-2xl p-5";
+                qCard.id = `q-card-${index}`;
+
+                let optionsHtml = "";
+                const letters = ["A", "B", "C", "D"];
+                item.options.forEach((opt, optIdx) => {
+                    optionsHtml += `
+                        <label class="flex items-center gap-3 p-3 bg-white border-2 border-slate-200 rounded-xl cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="question-${index}" value="${optIdx}" class="w-4 h-4 text-sky-600 focus:ring-sky-500">
+                            <span class="font-bold text-sky-700 text-sm">${letters[optIdx]}.</span>
+                            <span class="text-sm text-slate-700 font-semibold">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                qCard.innerHTML = `
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-sky-600 text-white font-judul font-bold w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 mt-0.5">
+                            ${index + 1}
+                        </span>
+                        <p class="font-bold text-slate-800 text-sm sm:text-base">${item.q}</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-10">
+                        ${optionsHtml}
+                    </div>
+                    <div id="q-feedback-${index}" class="hidden mt-3 pl-0 sm:pl-10 text-xs font-bold"></div>
+                `;
+                container.appendChild(qCard);
+            });
+        }
+
+        function submitQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            const studentClass = document.getElementById('student-class').value.trim();
+            const absen = document.getElementById('student-absen').value.trim();
+
+            if (!name || !studentClass || !absen) {
+                playSound('wrong');
+                showToast("Data Belum Lengkap", "Silakan isi Nama Lengkap, Kelas, dan Nomor Absen terlebih dahulu ya!", "⚠️");
+                document.getElementById('student-form-box').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+
+            // Cek apakah semua soal sudah dijawab
+            let unanswered = 0;
+            quizQuestions.forEach((_, idx) => {
+                const selected = document.querySelector(`input[name="question-${idx}"]:checked`);
+                if (!selected) unanswered++;
+            });
+
+            if (unanswered > 0) {
+                playSound('wrong');
+                showToast("Soal Belum Selesai", `Masih ada ${unanswered} soal yang belum kamu jawab. Ayo lengkapi semua!`, "📝");
+                return;
+            }
+
+            // Hitung nilai otomatis
+            let correctCount = 0;
+            const letters = ["A", "B", "C", "D"];
+
+            quizQuestions.forEach((item, idx) => {
+                const selected = document.querySelector(`input[name="question-${idx}"]:checked`);
+                const userAns = parseInt(selected.value);
+                const feedbackEl = document.getElementById(`q-feedback-${idx}`);
+                const cardEl = document.getElementById(`q-card-${idx}`);
+
+                feedbackEl.classList.remove('hidden');
+                if (userAns === item.answer) {
+                    correctCount++;
+                    cardEl.classList.remove('border-slate-200');
+                    cardEl.classList.add('border-emerald-400', 'bg-emerald-50/40');
+                    feedbackEl.className = "mt-3 pl-0 sm:pl-10 text-xs font-bold text-emerald-700";
+                    feedbackEl.innerText = "✅ Jawabanmu Benar!";
+                } else {
+                    cardEl.classList.remove('border-slate-200');
+                    cardEl.classList.add('border-red-400', 'bg-red-50/40');
+                    feedbackEl.className = "mt-3 pl-0 sm:pl-10 text-xs font-bold text-red-600";
+                    feedbackEl.innerText = `❌ Kurang tepat. Jawaban yang benar adalah ${letters[item.answer]}. ${item.options[item.answer]}`;
+                }
+            });
+
+            const finalScore = correctCount * 10;
+            playSound('win');
+
+            // Tampilkan Kotak Hasil
+            document.getElementById('quiz-submit-area').classList.add('hidden');
+            const resultBox = document.getElementById('quiz-result-box');
+            resultBox.classList.remove('hidden');
+
+            document.getElementById('result-student-info').innerText = `${name} • Kelas ${studentClass} • No. Absen ${absen}`;
+            document.getElementById('result-score').innerText = finalScore;
+            document.getElementById('result-detail').innerText = `Benar ${correctCount} dari 10 soal`;
+
+            if (finalScore >= 80) {
+                document.getElementById('result-emoji').innerText = "🏆🌟";
+                document.getElementById('result-feedback').innerText = "Luar biasa! Kamu sudah sangat paham tentang jenis-jenis akar tumbuhan!";
+            } else if (finalScore >= 60) {
+                document.getElementById('result-emoji').innerText = "👏😊";
+                document.getElementById('result-feedback').innerText = "Bagus! Terus berlatih membaca materi agar nilaimu semakin sempurna!";
+            } else {
+                document.getElementById('result-emoji').innerText = "💪📖";
+                document.getElementById('result-feedback').innerText = "Tetap semangat! Yuk baca kembali halaman Materi lalu coba kuisnya lagi.";
+            }
+
+            resultBox.scrollIntoView({ behavior: 'smooth' });
+
+            // Kirim hasil ke Google Sheets
+            sendToGoogleSheets({
+                nama: name,
+                kelas: studentClass,
+                absen: absen,
+                benar: correctCount,
+                nilai: finalScore
+            });
+        }
+
+        function resetQuiz() {
+            playSound('click');
+            document.getElementById('quiz-result-box').classList.add('hidden');
+            document.getElementById('quiz-submit-area').classList.remove('hidden');
+            renderQuiz();
+            document.getElementById('page-kuis').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ------------------------------------------
+        // 7. INTEGRASI GOOGLE SHEETS & GOOGLE DOCS
+        // ------------------------------------------
+        function sendToGoogleSheets(payload) {
+            const statusEl = document.getElementById('sheets-status');
+            const scriptUrl = localStorage.getItem('akar_script_url') || "";
+
+            if (!scriptUrl) {
+                statusEl.innerHTML = "ℹ️ Nilai berhasil dihitung otomatis. <span class='text-amber-600'>(Tautan Google Sheets belum diatur oleh guru di menu Panduan Guru)</span>.";
+                return;
+            }
+
+            statusEl.innerText = "⏳ Sedang mengirim nilai ke Google Sheets guru...";
+
+            fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                statusEl.innerHTML = "✅ <span class='text-emerald-700'>Nilai berhasil terkirim ke Google Sheets Bapak/Ibu Guru!</span>";
+                showToast("Terkirim!", "Hasil nilaimu sudah masuk ke daftar nilai guru.", "✅");
+            })
+            .catch(err => {
+                console.error("Gagal kirim ke Google Sheets:", err);
+                statusEl.innerHTML = "⚠️ Gagal terhubung ke Google Sheets. Pastikan koneksi internet aktif.";
+            });
+        }
+
+        function saveTeacherConfig() {
+            const scriptUrl = document.getElementById('config-script-url').value.trim();
+            const docsUrl = document.getElementById('config-docs-url').value.trim();
+
+            localStorage.setItem('akar_script_url', scriptUrl);
+            if (docsUrl) {
+                localStorage.setItem('akar_docs_url', docsUrl);
+                document.getElementById('google-docs-link').href = docsUrl;
+            }
+
+            playSound('correct');
+            showToast("Pengaturan Disimpan", "Tautan Google Sheets dan Google Docs berhasil diperbarui!", "💾");
+        }
+
+        function loadTeacherConfig() {
+            const savedScript = localStorage.getItem('akar_script_url');
+            const savedDocs = localStorage.getItem('akar_docs_url');
+
+            if (savedScript) {
+                document.getElementById('config-script-url').value = savedScript;
+            }
+            if (savedDocs) {
+                document.getElementById('config-docs-url').value = savedDocs;
+                document.getElementById('google-docs-link').href = savedDocs;
+            }
+        }
+
+        function copyAppsScript() {
+            const codeText = document.getElementById('apps-script-code').innerText;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = codeText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            playSound('correct');
+            showToast("Kode Disalin!", "Kode Google Apps Script siap ditempel ke Google Sheets.", "📋");
+        }
+
+        // ------------------------------------------
+        // 8. INISIALISASI SAAT HALAMAN DIMUAT
+        // ------------------------------------------
+        window.onload = function() {
+            selectRootType('tunggang');
+            initMatchingGame();
+            renderQuiz();
+            loadTeacherConfig();
+        };
+    </script>
+</body>
+</html>
